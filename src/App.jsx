@@ -1,73 +1,102 @@
 
-import React from "react";
+import React, { useState } from "react";
 import "./App.css";
 
 function App() {
-  const students = [
-    {
-      name: "Vijay Kumar",
-      roll: "201",
-      department: "Computer Science",
-      year: "3rd Year",
-      image: "https://randomuser.me/api/portraits/men/75.jpg"
-    },
-    {
-      name: "Divya Sharma",
-      roll: "202",
-      department: "Information Technology",
-      year: "2nd Year",
-      image: "https://randomuser.me/api/portraits/women/68.jpg"
-    },
-    {
-      name: "Ajay Kumar",
-      roll: "203",
-      department: "Electronics and Communication",
-      year: "4th Year",
-      image: "https://randomuser.me/api/portraits/men/52.jpg"
+  const [students, setStudents] = useState(
+    JSON.parse(localStorage.getItem("students")) || []
+  );
+
+  const [name, setName] = useState("");
+  const [regno, setRegno] = useState("");
+  const [dept, setDept] = useState("");
+
+  function addStudent() {
+    if (name === "" || regno === "" || dept === "") {
+      alert("Please fill all fields");
+      return;
     }
-  ];
+
+    const newStudent = {
+      id: Date.now(),
+      name: name,
+      regno: regno,
+      dept: dept
+    };
+
+    const updatedStudents = [...students, newStudent];
+
+    setStudents(updatedStudents);
+    localStorage.setItem("students", JSON.stringify(updatedStudents));
+
+    setName("");
+    setRegno("");
+    setDept("");
+  }
+
+  function deleteStudent(id) {
+    const updatedStudents = students.filter(
+      (student) => student.id !== id
+    );
+
+    setStudents(updatedStudents);
+    localStorage.setItem("students", JSON.stringify(updatedStudents));
+  }
 
   return (
-    <div>
-      {/* Navbar */}
-      <nav>
-        <h2>Student Gallery</h2>
-        <div>
-          <a href="#home">Home</a>
-          <a href="#students">Students</a>
-          <a href="#contact">Contact</a>
-        </div>
-      </nav>
+    <div className="container">
+      <h1>Student Management</h1>
 
-      {/* Heading */}
-      <section id="home">
-        <h1>Welcome to Student Gallery</h1>
-        <p>Meet our talented students</p>
-      </section>
+      <input
+        type="text"
+        placeholder="Enter Name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
 
-      {/* Student Cards */}
-      <div className="student-container" id="students">
-        {students.map((student, index) => (
-          <div className="card" key={index}>
-            <img src={student.image} alt={student.name} />
-            <h2>{student.name}</h2>
-            <p>Roll No: {student.roll}</p>
-            <p>Department: {student.department}</p>
-            <p>Year: {student.year}</p>
-            <button>View Details</button>
-          </div>
-        ))}
-      </div>
+      <input
+        type="text"
+        placeholder="Enter Register Number"
+        value={regno}
+        onChange={(e) => setRegno(e.target.value)}
+      />
 
-      {/* Footer */}
-      <footer id="contact">
-        <h2>Contact Us</h2>
-        <p>Name: Student Gallery</p>
-        <p>Email: studentgallery@gmail.com</p>
-        <p>Phone: 9876543210</p>
-        <p>Address: Chennai, Tamil Nadu</p>
-        <p>© 2026 Student Gallery. All Rights Reserved.</p>
-      </footer>
+      <input
+        type="text"
+        placeholder="Enter Department"
+        value={dept}
+        onChange={(e) => setDept(e.target.value)}
+      />
+
+      <button onClick={addStudent}>Add Student</button>
+
+      <h2>Student List</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Register No</th>
+            <th>Department</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {students.map((student) => (
+            <tr key={student.id}>
+              <td>{student.name}</td>
+              <td>{student.regno}</td>
+              <td>{student.dept}</td>
+              <td>
+                <button onClick={() => deleteStudent(student.id)}>
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
